@@ -1,6 +1,7 @@
 #ifndef PWS_GAME_H
 #define PWS_GAME_H
 
+#include "AudioSystem.h"
 #include "InputSystem.h"
 #include "Scherm.h"
 

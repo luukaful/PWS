@@ -1,5 +1,4 @@
 #include <Arduino.h>
-
 #include "GameManager.h"
 #include "InputSystem.h"
 #include "Scherm.h"
@@ -14,9 +13,10 @@ namespace {
 
     pws::Scherm scherm;
     pws::InputSystem inputSystem;
+    pws::AudioSystem audioSystem;
     pws::GameManager gameManager;
     pws::VierkantGame vierkantGame;
-    pws::SnakeGame snakeGame;
+    pws::SnakeGame snakeGame{audioSystem};
 
     uint32_t laatsteFrameMs = 0;
     uint32_t fpsTimerMs = 0;
@@ -70,6 +70,14 @@ void setup() {
     }
 
     inputSystem.begin();
+
+    if (!audioSystem.begin()) {
+        Serial.println("Audio initialiseren mislukt!");
+    } else {
+        audioSystem.setVolume(0.35f);
+        audioSystem.play("/eat.wav");
+    }
+
     gameManager.voegGameToe("Snake", snakeGame);
     gameManager.voegGameToe("Vierkant", vierkantGame);
     gameManager.begin();

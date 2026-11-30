@@ -8,6 +8,11 @@ namespace pws {
 
     class SnakeGame : public Game {
     public:
+        explicit SnakeGame(AudioSystem& audio)
+            : audio_(audio) {}
+
+    private:
+        AudioSystem& audio_;
         void begin(Scherm& scherm) override;
         void update(float deltaTijd, const InputSystem& input) override;
         void render(Scherm& scherm) override;

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include "AudioSystem.h"
 
 namespace {
 
@@ -67,7 +68,21 @@ namespace pws {
         elapsed += std::max(0.0f, std::min(deltaTijd, 0.25f));
         while (elapsed >= stepSeconds() && model.status() == SnakeStatus::Playing) {
             elapsed -= stepSeconds();
+
+            const int vorigeScore = model.score();
+
             model.step(randomValue());
+
+            if (model.status() == SnakeStatus::Lost) {
+                audio_.play("/gameover.wav");
+            }
+            else if (model.status() == SnakeStatus::Won) {
+                audio_.play("/win.wav");
+            }
+            else if (model.score() > vorigeScore) {
+                audio_.play("/eat.wav");
+            }
+
             bestScore = std::max(bestScore, model.score());
         }
     }
