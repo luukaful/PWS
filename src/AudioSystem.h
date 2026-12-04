@@ -8,6 +8,8 @@
 
 namespace pws {
 
+    // Pas deze pinnen aan als ze in jouw lokale project al bezet zijn.
+    // GPIO 35, 36 en 37 zijn NIET beschikbaar bij ESP32-S3 met octal PSRAM.
     constexpr uint8_t A_LRC  = 1;
     constexpr uint8_t A_BCLK = 2;
     constexpr uint8_t A_DIN  = 21;

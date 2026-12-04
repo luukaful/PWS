@@ -74,12 +74,13 @@ void setup() {
     if (!audioSystem.begin()) {
         Serial.println("Audio initialiseren mislukt!");
     } else {
-        audioSystem.setVolume(0.35f);
+        Serial.println("Audio geinitialiseerd.");
+        audioSystem.setVolume(0.1f);
         audioSystem.play("/eat.wav");
     }
 
     gameManager.voegGameToe("Snake", snakeGame);
-    gameManager.voegGameToe("Vierkant", vierkantGame);
+    gameManager.voegGameToe("Vierkant", vsierkantGame);
     gameManager.begin();
 
     Serial.println("Console met raylib gestart!");

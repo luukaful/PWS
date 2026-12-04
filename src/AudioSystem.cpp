@@ -170,14 +170,35 @@ void AudioSystem::taskEntry(void* context) {
 
 void AudioSystem::taskLoop() {
     Command command{};
+
     while (true) {
-        if (xQueueReceive(commandQueue_, &command, portMAX_DELAY) != pdTRUE) continue;
-        while (command.type == Command::Type::Play) {
-            Command next{};
-            if (!playWav(command.path, next)) break;
-            command = next; // Speel nieuwe opdracht, of stop.
+        if (xQueueReceive(commandQueue_, &command, portMAX_DELAY) != pdTRUE) {
+            continue;
         }
-        i2s_zero_dma_buffer(AUDIO_PORT);
+
+        // Stop alleen op verzoek. Wis de buffer niet na een normaal
+        // afgelopen geluid, anders kunnen de laatste samples wegvallen.
+        if (command.type == Command::Type::Stop) {
+            i2s_zero_dma_buffer(AUDIO_PORT);
+            continue;
+        }
+
+        while (command.type == Command::Type::Play) {
+            Serial.printf("Audio: afspelen %s\n", command.path);
+            Command next{};
+
+            if (!playWav(command.path, next)) {
+                // Het bestand is klaar of er is een fout opgetreden.
+                // Laat de eventuele resterende DMA-samples uitspelen.
+                break;
+            }
+
+            // playWav() werd onderbroken door een nieuwe opdracht.
+            command = next;
+            if (command.type == Command::Type::Stop) {
+                i2s_zero_dma_buffer(AUDIO_PORT);
+            }
+        }
     }
 }
 
@@ -193,6 +214,11 @@ bool AudioSystem::playWav(const char* path, Command& nextCommand) {
         Serial.printf("Audio: geen ondersteunde 16-bit PCM WAV: %s\n", path);
         return false;
     }
+
+    Serial.printf("Audio: WAV geopend | %lu Hz | %u kanalen | %lu bytes\n",
+                  static_cast<unsigned long>(wav.sampleRate),
+                  static_cast<unsigned>(wav.channels),
+                  static_cast<unsigned long>(wav.dataBytes));
 
     if (i2s_set_clk(AUDIO_PORT, wav.sampleRate,
                     I2S_BITS_PER_SAMPLE_16BIT, I2S_CHANNEL_STEREO) != ESP_OK) {
