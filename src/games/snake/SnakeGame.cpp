@@ -105,7 +105,7 @@ namespace pws {
         DrawRectangle(boardX - 2, boardY - 2, boardWidth + 4, 2, BORDER);
         DrawRectangle(boardX - 2, boardY + boardHeight, boardWidth + 4, 2, BORDER);
         DrawRectangle(boardX - 2, boardY, 2, boardHeight, BORDER);
-        DrawRectangle(boardX + boardWidth, boardY, 2, boardHeight, BORDER);
+        DrawRectangle(boardX + boardWidth, boardY, 2, boardHeight, BORDER); 
 
         if (model.status() != SnakeStatus::Won) {
             const SnakeCell food = model.food();

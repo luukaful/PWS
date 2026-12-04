@@ -80,7 +80,7 @@ void setup() {
     }
 
     gameManager.voegGameToe("Snake", snakeGame);
-    gameManager.voegGameToe("Vierkant", vsierkantGame);
+    gameManager.voegGameToe("Vierkant", vierkantGame);
     gameManager.begin();
 
     Serial.println("Console met raylib gestart!");
