@@ -42,22 +42,23 @@ namespace pws {
         return std::max(0.07f, 0.16f - model.score() * 0.004f);
     }
 
-    void SnakeGame::update(float deltaTijd, const InputSystem& input) {
+    bool SnakeGame::update(float deltaTijd, const InputSystem& input) {
         if (model.status() != SnakeStatus::Playing) {
-            if (input.knopZojuistGedrukt(Knop::A)) reset();
-            return;
+            if (!input.knopZojuistGedrukt(Knop::A)) return false;
+            reset();
+            return true;
         }
         if (ready) {
-            // De A-druk waarmee het menu dit spel opende, wordt niet hergebruikt.
-            if (input.knopZojuistGedrukt(Knop::A)) ready = false;
-            return;
+            if (!input.knopZojuistGedrukt(Knop::A)) return false;
+            ready = false;
+            return true;
         }
         if (input.knopZojuistGedrukt(Knop::B)) {
             paused = !paused;
             elapsed = 0.0f;
-            return;
+            return true;
         }
-        if (paused) return;
+        if (paused) return false;
 
         if (input.knopZojuistGedrukt(Knop::D_UP)) model.queueDirection(SnakeDirection::Up);
         else if (input.knopZojuistGedrukt(Knop::D_RIGHT)) model.queueDirection(SnakeDirection::Right);
@@ -66,12 +67,14 @@ namespace pws {
 
         // Bewegingssnelheid is onafhankelijk van het aantal getekende frames.
         elapsed += std::max(0.0f, std::min(deltaTijd, 0.25f));
+        bool beeldGewijzigd = false;
         while (elapsed >= stepSeconds() && model.status() == SnakeStatus::Playing) {
             elapsed -= stepSeconds();
 
             const int vorigeScore = model.score();
 
             model.step(randomValue());
+            beeldGewijzigd = true; // Ook bij verlies verandert het paneel.
 
             if (model.status() == SnakeStatus::Lost) {
                 audio_.play("/gameover.wav");
@@ -85,6 +88,7 @@ namespace pws {
 
             bestScore = std::max(bestScore, model.score());
         }
+        return beeldGewijzigd;
     }
 
     void SnakeGame::drawCentered(const char* text, int y, int size, Color color, int width) const {
