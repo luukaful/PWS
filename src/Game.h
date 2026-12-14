@@ -14,10 +14,10 @@ namespace pws {
         // Reset de speltoestand bij elke start. Tekenen gebeurt alleen in render().
         virtual void begin(Scherm& scherm) = 0;
 
-        // deltaTijd is de verstreken tijd in seconden sinds het vorige frame.
-        virtual void update(float deltaTijd, const InputSystem& input) = 0;
+        // deltaTijd in seconden sinds de vorige update. Geef true terug als het beeld verandert.
+        virtual bool update(float deltaTijd, const InputSystem& input) = 0;
 
-        // Teken elk frame het volledige spelbeeld met raylib.
+        // Teken bij een wijziging het volledige spelbeeld met raylib.
         virtual void render(Scherm& scherm) = 0;
     };
 

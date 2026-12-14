@@ -12,6 +12,7 @@ namespace pws {
 
         void begin();
         void update(float deltaTijd, const InputSystem& input, Scherm& scherm);
+        bool moetRenderen() const { return beeldGewijzigd; }
         void render(Scherm& scherm);
 
     private:
@@ -29,6 +30,7 @@ namespace pws {
 
         // nullptr betekent dat het menu actief is.
         Game* actieveGame = nullptr;
+        bool beeldGewijzigd = true;
 
         void updateMenu(const InputSystem& input, Scherm& scherm);
         void tekenMenu(Scherm& scherm);

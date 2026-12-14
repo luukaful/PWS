@@ -10,7 +10,9 @@ namespace pws {
         y = static_cast<float>(schermHoogte - GROOTTE) / 2.0f;
     }
 
-    void VierkantGame::update(float deltaTijd, const InputSystem& input) {
+    bool VierkantGame::update(float deltaTijd, const InputSystem& input) {
+        const int oudeX = static_cast<int>(x);
+        const int oudeY = static_cast<int>(y);
         const float beweging = SNELHEID * deltaTijd;
 
         if (input.knopGedrukt(Knop::D_LEFT)) {
@@ -42,6 +44,9 @@ namespace pws {
         if (y > maxY) {
             y = maxY;
         }
+
+        // Vergelijk de pixelposities na begrenzing aan de schermrand.
+        return static_cast<int>(x) != oudeX || static_cast<int>(y) != oudeY;
     }
 
     void VierkantGame::render(Scherm&) {

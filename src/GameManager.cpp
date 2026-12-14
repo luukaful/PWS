@@ -11,12 +11,14 @@ namespace pws {
         entry.naam = naam;
         entry.game = &game;
         ++aantalGames;
+        if (!actieveGame) beeldGewijzigd = true;
         return true;
     }
 
     void GameManager::begin() {
         actieveGame = nullptr;
         geselecteerdeGame = 0;
+        beeldGewijzigd = true;
     }
 
     void GameManager::update(float deltaTijd, const InputSystem& input, Scherm& scherm) {
@@ -27,10 +29,11 @@ namespace pws {
 
         if (input.knopZojuistGedrukt(Knop::START)) {
             actieveGame = nullptr;
+            beeldGewijzigd = true;
             return;
         }
 
-        actieveGame->update(deltaTijd, input);
+        if (actieveGame->update(deltaTijd, input)) beeldGewijzigd = true;
     }
 
     void GameManager::updateMenu(const InputSystem& input, Scherm& scherm) {
@@ -38,6 +41,7 @@ namespace pws {
             return;
         }
 
+        const auto vorigeSelectie = geselecteerdeGame;
         // Modulo laat de selectie doorlopen van het laatste naar het eerste spel.
         if (input.knopZojuistGedrukt(Knop::D_DOWN)) {
             geselecteerdeGame = (geselecteerdeGame + 1) % aantalGames;
@@ -45,10 +49,13 @@ namespace pws {
             geselecteerdeGame = (geselecteerdeGame + aantalGames - 1) % aantalGames;
         }
 
+        if (vorigeSelectie != geselecteerdeGame) beeldGewijzigd = true;
+
         if (input.knopZojuistGedrukt(Knop::A)) {
             actieveGame = games[geselecteerdeGame].game;
 
             actieveGame->begin(scherm);
+            beeldGewijzigd = true;
         }
     }
 
@@ -59,6 +66,7 @@ namespace pws {
             // Ook het stilstaande menu moet na ClearBackground() opnieuw worden getekend.
             tekenMenu(scherm);
         }
+        beeldGewijzigd = false;
     }
 
     void GameManager::tekenMenu(Scherm& scherm) {

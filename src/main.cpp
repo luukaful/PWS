@@ -20,7 +20,8 @@ namespace {
 
     uint32_t laatsteFrameMs = 0;
     uint32_t fpsTimerMs = 0;
-    uint32_t frameAantal = 0;
+    uint32_t updateAantal = 0;
+    uint32_t renderAantal = 0;
     uint64_t tekenTotaalUs = 0;
     uint64_t vergelijkTotaalUs = 0;
     uint64_t verstuurTotaalUs = 0;
@@ -33,22 +34,24 @@ namespace {
             return;
         }
 
-        const float fps = frameAantal * 1000.0f / verstrekenMs;
-        const float tekenMs = frameAantal > 0
-            ? static_cast<float>(tekenTotaalUs) / frameAantal / 1000.0f
+        const float updatesPerSec = updateAantal * 1000.0f / verstrekenMs;
+        const float rendersPerSec = renderAantal * 1000.0f / verstrekenMs;
+        const float tekenMs = renderAantal > 0
+            ? static_cast<float>(tekenTotaalUs) / renderAantal / 1000.0f
             : 0.0f;
 
-        const float deler = frameAantal > 0 ? static_cast<float>(frameAantal) : 1.0f;
-        // Alle tijden zijn gemiddelden per gameframe, ook frames zonder transfer.
+        const float deler = renderAantal > 0 ? static_cast<float>(renderAantal) : 1.0f;
+        // Alle tijden zijn gemiddelden per getekend frame, ook frames zonder transfer.
         Serial.printf(
-            "FPS: %.1f | Framewerk: %.2f ms | Vergelijk: %.2f ms | "
+            "Updates/s: %.1f | Renders/s: %.1f | Render: %.2f ms | Vergelijk: %.2f ms | "
             "TFT: %.2f ms | Pixels/frame: %.0f | Transfers: %lu | Vrij PSRAM: %lu\n",
-            fps, tekenMs, vergelijkTotaalUs / deler / 1000.0f,
+            updatesPerSec, rendersPerSec, tekenMs, vergelijkTotaalUs / deler / 1000.0f,
             verstuurTotaalUs / deler / 1000.0f, pixelTotaal / deler,
             static_cast<unsigned long>(transfers),
             static_cast<unsigned long>(ESP.getFreePsram()));
 
-        frameAantal = 0;
+        updateAantal = 0;
+        renderAantal = 0;
         tekenTotaalUs = 0;
         vergelijkTotaalUs = 0;
         verstuurTotaalUs = 0;
@@ -102,17 +105,22 @@ void loop() {
     inputSystem.updateKnopStates();
     gameManager.update(deltaTijd, inputSystem, scherm);
 
-    const uint32_t tekenStartUs = micros();
-    scherm.beginFrame();
-    gameManager.render(scherm);
-    scherm.endFrame();
-    tekenTotaalUs += micros() - tekenStartUs;
-    const pws::SchermTransferMeting meting = pws::laatsteSchermTransfer();
-    vergelijkTotaalUs += meting.vergelijkenUs;
-    verstuurTotaalUs += meting.versturenUs;
-    pixelTotaal += meting.verstuurdePixels;
-    if (meting.verstuurdePixels > 0) ++transfers;
-    ++frameAantal;
+    ++updateAantal;
+
+    // Sla ook het wissen en vergelijken van de framebuffer over bij stilstaand beeld.
+    if (gameManager.moetRenderen()) {
+        const uint32_t tekenStartUs = micros();
+        scherm.beginFrame();
+        gameManager.render(scherm);
+        scherm.endFrame();
+        tekenTotaalUs += micros() - tekenStartUs;
+        const pws::SchermTransferMeting meting = pws::laatsteSchermTransfer();
+        vergelijkTotaalUs += meting.vergelijkenUs;
+        verstuurTotaalUs += meting.versturenUs;
+        pixelTotaal += meting.verstuurdePixels;
+        if (meting.verstuurdePixels > 0) ++transfers;
+        ++renderAantal;
+    }
 
     toonDiagnostiek(millis());
 }

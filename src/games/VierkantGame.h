@@ -8,7 +8,7 @@ namespace pws {
     class VierkantGame : public Game {
     public:
         void begin(Scherm& scherm) override;
-        void update(float deltaTijd, const InputSystem& input) override;
+        bool update(float deltaTijd, const InputSystem& input) override;
         void render(Scherm& scherm) override;
 
     private:
